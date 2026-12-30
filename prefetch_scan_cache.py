@@ -40,6 +40,14 @@ PREFETCH_RETRY_DELAY_SECONDS = max(
     0,
     int(os.environ.get("PREFETCH_RETRY_DELAY_SECONDS", "60")),
 )
+PROGRAM_TRADE_MAX_ATTEMPTS = max(
+    1,
+    int(os.environ.get("PROGRAM_TRADE_MAX_ATTEMPTS", "5")),
+)
+PROGRAM_TRADE_RETRY_DELAY_SECONDS = max(
+    0,
+    int(os.environ.get("PROGRAM_TRADE_RETRY_DELAY_SECONDS", "120")),
+)
 TOKEN_REQUEST_COOLDOWN_SECONDS = max(
     0,
     int(os.environ.get("TOKEN_REQUEST_COOLDOWN_SECONDS", "1800")),
@@ -516,6 +524,8 @@ def run_priority_phase(now: datetime | None = None) -> None:
                         payload,
                         target_date,
                     ),
+                    attempts=PROGRAM_TRADE_MAX_ATTEMPTS,
+                    base_delay_seconds=PROGRAM_TRADE_RETRY_DELAY_SECONDS,
                 )
                 save_program_trade_cache(program_cache)
                 record_stage(
@@ -534,7 +544,7 @@ def run_priority_phase(now: datetime | None = None) -> None:
                     "failed",
                     now_kst,
                     message=message,
-                    attempts=PREFETCH_MAX_ATTEMPTS,
+                    attempts=PROGRAM_TRADE_MAX_ATTEMPTS,
                 )
                 failures.append(message)
 

@@ -96,6 +96,15 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
+      - name: Record incomplete scheduled recovery
+        if: >-
+          github.event_name == 'schedule' &&
+          github.event.schedule != '17 8 * * 1-5' &&
+          (steps.priority.outcome == 'failure' || steps.scanner.outcome == 'failure')
+        run: echo "::warning::KIS collection is incomplete; a later scheduled recovery run will retry."
+
       - name: Report collection failure
-        if: steps.priority.outcome == 'failure' || steps.scanner.outcome == 'failure'
+        if: >-
+          (steps.priority.outcome == 'failure' || steps.scanner.outcome == 'failure') &&
+          (github.event_name != 'schedule' || github.event.schedule == '17 8 * * 1-5')
         run: exit 1
